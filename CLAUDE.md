@@ -1586,3 +1586,12 @@ tutto; gli eventi studiati col social manager entrano nell'app da qui. Prima di 
   email solo da controllare. Data di nascita anche in Dati personali e nella scheda admin.
 - Blocco `12-certificato-medico.sql`, codice 5f9b9e10. Sul dev Bea ha telefono, nascita e certificato di prova.
 - Note della prova ancora da fare: avviso "ti restano N lezioni" a tutte (sì di Mattia 11.30); video tutorial (14.13).
+
+## 26/11/2026 pomeriggio · Pacchetti e Regala online
+- Blocco 13-acquisto-pacchetti applicato sul VERO alle 15.25 (sì 592ed6ac), verificato: `package_orders` vuota con RLS,
+  `accredita_ordine_pacchetto` solo service_role.
+- Ramo `regala-e-pacchetti` (7d63b0a) pubblicato su main da Mattia alle 15.30; deployment READY con alias
+  app.meetoopilates.com e regali.meetoopilates.com, pagine controllate.
+- Gift card dall'app = la stessa pagina /regala del sito (consegna per email, programmata o «glielo do io»).
+- Video tutorial 1 (prova): `~/Progetti/MEE-TOO-APP-RILASCI/video-tutorial/` → `node registra.mjs reg <tmp>`,
+  `/usr/bin/python3 cuci.py reg/`, `/usr/bin/python3 monta.py reg/ video1-prova.mp4`. Mandato a Mattia alle 15.32.
