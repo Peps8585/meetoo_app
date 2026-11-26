@@ -1595,3 +1595,6 @@ tutto; gli eventi studiati col social manager entrano nell'app da qui. Prima di 
 - Gift card dall'app = la stessa pagina /regala del sito (consegna per email, programmata o «glielo do io»).
 - Video tutorial 1 (prova): `~/Progetti/MEE-TOO-APP-RILASCI/video-tutorial/` → `node registra.mjs reg <tmp>`,
   `/usr/bin/python3 cuci.py reg/`, `/usr/bin/python3 monta.py reg/ video1-prova.mp4`. Mandato a Mattia alle 15.32.
+- 26/11 sera, video v2 dopo le note di Mattia (regola in memoria `video-tutorial-app-stile`): `node registra2.mjs reg2 <tmp>`
+  (eventi.json con tocchi e frasi), `/usr/bin/python3 prepara2.py reg2`, `node render2.mjs render-v2` (compone.html),
+  poi ffmpeg con `musica/slow-down-audiopanther.mp3` (licenza in musica/). Mandato `video1-v2-loft.mp4` alle 22.31.
