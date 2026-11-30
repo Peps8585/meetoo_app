@@ -8,6 +8,7 @@ import DecisionCard from './DecisionCard'
 import Notifiche from './Notifiche'
 import InAttesaConferma from '@/components/InAttesaConferma'
 import CompletaDati from '@/components/CompletaDati'
+import VideoGuida from '@/components/VideoGuida'
 import { eventiInArrivo } from '@/lib/eventi'
 import CartaEvento from '@/components/eventi/CartaEvento'
 import { stileLezione } from '@/lib/coloreLezione'
@@ -264,6 +265,9 @@ export default async function DashboardPage() {
         )}
 
         <Notifiche />
+
+        {/* ── Video «Come funziona l'app» (Mattia 30/11/2026): finche' l'app e' in prova ── */}
+        {eCliente && (appInProva || provaPren === true) && <VideoGuida />}
 
         {mancanoDati && (
           <CompletaDati userId={user.id} email={user.email ?? null} telefono={pd?.phone ?? null} nascita={pd?.date_of_birth ?? null} />
