@@ -1598,3 +1598,8 @@ tutto; gli eventi studiati col social manager entrano nell'app da qui. Prima di 
 - 26/11 sera, video v2 dopo le note di Mattia (regola in memoria `video-tutorial-app-stile`): `node registra2.mjs reg2 <tmp>`
   (eventi.json con tocchi e frasi), `/usr/bin/python3 prepara2.py reg2`, `node render2.mjs render-v2` (compone.html),
   poi ffmpeg con `musica/slow-down-audiopanther.mp3` (licenza in musica/). Mandato `video1-v2-loft.mp4` alle 22.31.
+- 30/11/2026: video guida nella home (components/VideoGuida.tsx, public/video/guida-app.mp4, solo clienti e solo in prova).
+  Versione 6 passata da DESIGN, musica scelta da Mattia ripetuta in loop (la sua traccia dura 44 s). Pubblicato da Mattia
+  alle 17.26 (main cb02a6c); online verificato: video identico al repo, copertina e poster 200. Token Vercel del Mac scaduto:
+  lo stato del deployment non si legge dalla CLI/API, si verifica dai file online.
+  Strumenti: registra2.mjs (data nascosta, attese segnate), prepara2.py, compone.html, render2.mjs, anteprima-riquadro.mjs.
