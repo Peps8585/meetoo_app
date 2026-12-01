@@ -24,7 +24,8 @@ export async function confermaLink(formData: FormData) {
   const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: tipo })
   if (error) redirect(tipo === 'recovery' ? '/password-dimenticata?error=link' : '/login?error=auth')
 
-  if (tipo === 'recovery') redirect('/reimposta-password')
+  // nuova password, o invito dello studio (l'account c'e' ma la password va scelta)
+  if (tipo === 'recovery' || tipo === 'invite') redirect('/reimposta-password')
   if (next) redirect(next)
   redirect(data.user ? await destinationForUser(supabase, data.user.id) : '/dashboard')
 }

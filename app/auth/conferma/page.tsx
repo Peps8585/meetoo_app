@@ -7,8 +7,8 @@ import { confermaLink } from './actions'
 export default async function ConfermaPage({ searchParams }: { searchParams: Promise<{ token_hash?: string; type?: string; next?: string }> }) {
   const { token_hash = '', type = '', next = '' } = await searchParams
   const testo =
-    type === 'recovery'
-      ? { titolo: 'Nuova password', frase: 'Tocca «Continua» per scegliere la tua nuova password.' }
+    type === 'recovery' || type === 'invite'
+      ? { titolo: type === 'invite' ? 'Benvenuta in Mee Too' : 'Nuova password', frase: 'Tocca «Continua» per scegliere la tua password.' }
       : type === 'email_change'
         ? { titolo: 'Nuovo indirizzo email', frase: 'Tocca «Continua» per confermare il cambio.' }
         : { titolo: 'Benvenuta in Mee Too', frase: 'Tocca «Continua» per entrare nel tuo account.' }
