@@ -3,13 +3,31 @@ import { redirect } from 'next/navigation'
 import { Play } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { utenteDaSessione } from '@/lib/supabase/utente'
+import { corsi } from '@/lib/contenuti'
+import Catalogo from './Catalogo'
 
-// Contenuti online dello studio: per ora la pagina che li annuncia (Mattia 24/11/2026).
-// Il riquadro "Contenuti" della home resta e porta qui; quando la sezione sara' pronta
-// questa pagina diventa l'elenco dei contenuti.
+// Contenuti online dello studio. Finche' non c'e' nessun corso pubblicato resta la pagina che
+// li annuncia (Mattia 24/11/2026); poi diventa l'elenco, una sezione alla volta (01/12/2026).
 export default async function ContenutiPage() {
   const supabase = await createClient()
-  if (!(await utenteDaSessione(supabase))) redirect('/login')
+  const utente = await utenteDaSessione(supabase)
+  if (!utente) redirect('/login')
+  const lista = await corsi(supabase, utente.id)
+
+  if (lista.length > 0) {
+    return (
+      <main className="min-h-screen bg-meetoo-bg-light px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-2xl">
+          <p className="font-inter text-[11px] font-semibold uppercase tracking-[0.3em] text-meetoo-accent-dark/50">Mee Too Pilates</p>
+          <h1 className="font-inter text-3xl font-extrabold uppercase tracking-wide text-meetoo-accent-dark">Contenuti</h1>
+          <p className="mb-6 mt-2 font-inter text-sm font-light leading-relaxed text-meetoo-accent-dark/70">
+            Lezioni e pratiche da fare a casa, quando hai un momento: alcune sono libere, altre si sbloccano una volta sola e restano tue.
+          </p>
+          <Catalogo corsi={lista} />
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="min-h-screen bg-meetoo-bg-light">

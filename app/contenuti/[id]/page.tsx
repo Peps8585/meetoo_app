@@ -1,0 +1,60 @@
+import Link from 'next/link'
+import { notFound, redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import { utenteDaSessione } from '@/lib/supabase/utente'
+import { corsi, durataTotale, euro } from '@/lib/contenuti'
+import Lezioni from './Lezioni'
+
+// Un corso: in alto il video della lezione scelta, sotto l'elenco delle lezioni.
+// Se il corso e' a pagamento e non e' ancora suo, la cliente vede cosa contiene e in basso
+// il pulsante per sbloccarlo (01/12/2026: l'acquisto si collega dopo il si' di Mattia).
+export default async function CorsoPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const supabase = await createClient()
+  const utente = await utenteDaSessione(supabase)
+  if (!utente) redirect('/login')
+  const corso = (await corsi(supabase, utente.id)).find((c) => c.id === id)
+  if (!corso) notFound()
+
+  return (
+    <main className={`min-h-screen bg-meetoo-bg-light px-4 py-6 sm:px-6 sm:py-10 ${corso.sbloccato ? '' : 'pb-36'}`}>
+      <div className="mx-auto max-w-2xl">
+        <Link href="/contenuti" className="font-inter text-[11px] uppercase tracking-widest text-meetoo-accent-dark/60">
+          ← Contenuti
+        </Link>
+
+        <Lezioni
+          corso={corso}
+          intestazione={
+            <>
+            <p className="mt-5 font-inter text-[11px] font-semibold uppercase tracking-[0.25em] text-meetoo-accent-light">{corso.sezione}</p>
+            <h1 className="mt-1 font-inter text-2xl font-extrabold leading-tight text-meetoo-accent-dark">{corso.titolo}</h1>
+            <p className="mt-1 font-inter text-xs font-light text-meetoo-accent-dark/55">
+              {corso.lezioni.length} lezioni · {durataTotale(corso)} minuti{corso.gratuito ? ' · libero' : ''}
+            </p>
+            {corso.descrizione && (
+              <p className="mt-3 font-inter text-[15px] font-light leading-relaxed text-meetoo-accent-dark/80">{corso.descrizione}</p>
+            )}
+            </>
+          }
+        />
+      </div>
+
+      {!corso.sbloccato && (
+        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 border-t border-meetoo-accent-dark/10 bg-meetoo-bg-light/95 px-4 pb-3 pt-3 backdrop-blur">
+          <div className="mx-auto max-w-2xl">
+            <button
+              type="button"
+              className="w-full rounded-full bg-meetoo-accent-dark py-3.5 font-inter text-[12px] uppercase tracking-widest text-meetoo-bg-light"
+            >
+              Sblocca il corso · {euro(corso.prezzo ?? 0)}
+            </button>
+            <p className="mt-2 text-center font-inter text-[11px] font-light text-meetoo-accent-dark/55">
+              Paghi una volta con carta o Apple Pay e il corso resta nel tuo account.
+            </p>
+          </div>
+        </div>
+      )}
+    </main>
+  )
+}
