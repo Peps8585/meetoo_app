@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { Play } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { utenteDaSessione } from '@/lib/supabase/utente'
-import { corsi, sezioniStudio } from '@/lib/contenuti'
+import { corsi, sezioniStudio, urlCopertina } from '@/lib/contenuti'
 
 // Contenuti online dello studio. Finche' non c'e' nessun corso pubblicato resta la pagina che
 // li annuncia (Mattia 24/11/2026); poi diventa l'elenco, una sezione alla volta (01/12/2026).
@@ -30,7 +30,7 @@ export default async function ContenutiPage() {
                 <Link key={s.id} href={`/contenuti/s/${s.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-meetoo-bg-dark/30 shadow-sm">
                   {s.immagine && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={s.immagine} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    <img src={urlCopertina(s.immagine) ?? ''} alt="" className="absolute inset-0 h-full w-full object-cover" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
                   <div className="absolute inset-x-3 bottom-3">

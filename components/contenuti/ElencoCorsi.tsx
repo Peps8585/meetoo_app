@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Lock, Play } from 'lucide-react'
-import { type Corso, durataTotale, euro } from '@/lib/contenuti'
+import { type Corso, durataTotale, euro, urlCopertina } from '@/lib/contenuti'
 
 /** Le carte dei corsi di una specialita': copertina, «Libero» o prezzo, play o lucchetto. */
 export default function ElencoCorsi({ corsi }: { corsi: Corso[] }) {
@@ -11,7 +11,7 @@ export default function ElencoCorsi({ corsi }: { corsi: Corso[] }) {
           <div className="relative aspect-[16/9] bg-meetoo-bg-dark/20">
             {c.copertina && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={c.copertina} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={urlCopertina(c.copertina) ?? ''} alt="" className="absolute inset-0 h-full w-full object-cover" />
             )}
             <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 font-inter text-[10px] font-semibold uppercase tracking-widest text-meetoo-accent-dark">
               {c.sbloccato ? (c.gratuito ? 'Libero' : 'Tuo') : euro(c.prezzo ?? 0)}

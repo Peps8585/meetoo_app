@@ -12,6 +12,7 @@ const links = [
   { href: '/admin/lezioni', label: 'Tipologie Lezioni' },
   { href: '/agenda', label: 'Palinsesto' },
   { href: '/admin/eventi', label: 'Eventi' },
+  { href: '/admin/contenuti', label: 'Contenuti' },
   { href: '/admin/messaggi', label: 'Messaggi' },
   { href: '/admin/clienti', label: 'Clienti' },
   { href: '/admin/pacchetti', label: 'Pacchetti' },

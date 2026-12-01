@@ -3,6 +3,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // Contenuti online dello studio (Mattia 01/12/2026): corsi con lezioni video, gratuiti o a
 // pagamento. Titoli e durate li vedono tutte le clienti; il video solo chi puo' guardarlo.
 
+export type TipoLezione = 'video' | 'audio' | 'testo'
+export type Lezione = { id: string; titolo: string; durata_min: number | null; ordine: number; tipo: TipoLezione; libera: boolean }
+
 export type Corso = {
   id: string
   sezione: string
@@ -12,7 +15,8 @@ export type Corso = {
   gratuito: boolean
   prezzo: number | null
   ordine: number
-  lezioni: { id: string; titolo: string; durata_min: number | null; ordine: number }[]
+  lezioni: Lezione[]
+  allegati: { id: string; titolo: string; ordine: number }[]
   sbloccato: boolean
 }
 
@@ -26,7 +30,7 @@ export async function corsi(supabase: SupabaseClient, userId: string): Promise<C
   const [{ data: righe }, { data: accessi }] = await Promise.all([
     supabase
       .from('contenuti_corsi')
-      .select('id, sezione, titolo, descrizione, copertina, gratuito, prezzo, ordine, lezioni:contenuti_lezioni(id, titolo, durata_min, ordine)')
+      .select('id, sezione, titolo, descrizione, copertina, gratuito, prezzo, ordine, lezioni:contenuti_lezioni(id, titolo, durata_min, ordine, tipo, libera), allegati:contenuti_allegati(id, titolo, ordine)')
       .eq('pubblicato', true)
       .order('ordine'),
     supabase.from('contenuti_accessi').select('corso_id').eq('client_id', userId),
@@ -36,6 +40,7 @@ export async function corsi(supabase: SupabaseClient, userId: string): Promise<C
     ...c,
     prezzo: c.prezzo == null ? null : Number(c.prezzo),
     lezioni: [...(c.lezioni ?? [])].sort((a, b) => a.ordine - b.ordine),
+    allegati: [...(c.allegati ?? [])].sort((a, b) => a.ordine - b.ordine),
     sbloccato: c.gratuito || miei.has(c.id),
   }))
 }
@@ -55,4 +60,14 @@ export async function sezioniStudio(supabase: SupabaseClient): Promise<Sezione[]
     .eq('pubblicata', true)
     .order('ordine')
   return (data ?? []) as Sezione[]
+}
+
+/** Si puo' aprire questa lezione? Si', se il corso e' libero o suo, o se e' la lezione introduttiva. */
+export const lezioneAperta = (c: Pick<Corso, 'sbloccato'>, l: Pick<Lezione, 'libera'>) => c.sbloccato || l.libera
+
+/** La copertina: un indirizzo intero (foto del sito) oppure un file dello spazio pubblico «contenuti-copertine». */
+export function urlCopertina(c: string | null): string | null {
+  if (!c) return null
+  if (/^https?:\/\//.test(c)) return c
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/contenuti-copertine/${c}`
 }

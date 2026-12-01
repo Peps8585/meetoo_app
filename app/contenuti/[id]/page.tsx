@@ -2,8 +2,12 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { utenteDaSessione } from '@/lib/supabase/utente'
-import { corsi, durataTotale, euro, sezioniStudio } from '@/lib/contenuti'
+import { Download, Lock } from 'lucide-react'
+import { bolloDi } from '@/lib/pacchetti/negozio'
+import { corsi, durataTotale, euro, sezioniStudio, urlCopertina } from '@/lib/contenuti'
+import { allegatiDelCorso, mediaDelCorso } from '@/lib/contenuti-server/media'
 import Lezioni from './Lezioni'
+import Sblocca from './Sblocca'
 
 // Un corso: in alto il video della lezione scelta, sotto l'elenco delle lezioni.
 // Se il corso e' a pagamento e non e' ancora suo, la cliente vede cosa contiene e in basso
@@ -17,6 +21,8 @@ export default async function CorsoPage({ params }: { params: Promise<{ id: stri
   if (!corso) notFound()
   const sezione = (await sezioniStudio(supabase)).find((s) => s.nome === corso.sezione)
   const indietro = sezione ? `/contenuti/s/${sezione.slug}` : '/contenuti'
+  const [media, allegati] = await Promise.all([mediaDelCorso(corso), allegatiDelCorso(corso)])
+  const totale = (corso.prezzo ?? 0) + bolloDi(corso.prezzo ?? 0)
 
   return (
     <main className={`min-h-screen bg-meetoo-bg-light px-4 py-6 sm:px-6 sm:py-10 ${corso.sbloccato ? '' : 'pb-36'}`}>
@@ -27,6 +33,8 @@ export default async function CorsoPage({ params }: { params: Promise<{ id: stri
 
         <Lezioni
           corso={corso}
+          media={media}
+          copertina={urlCopertina(corso.copertina)}
           intestazione={
             <>
             <p className="mt-5 font-inter text-[11px] font-semibold uppercase tracking-[0.25em] text-meetoo-accent-light">{corso.sezione}</p>
@@ -40,19 +48,35 @@ export default async function CorsoPage({ params }: { params: Promise<{ id: stri
             </>
           }
         />
+
+        {allegati.length > 0 && (
+          <section className="mt-6">
+            <h2 className="mb-2 font-inter text-[11px] font-semibold uppercase tracking-[0.25em] text-meetoo-accent-dark/60">Materiali del corso</h2>
+            <div className="space-y-2">
+              {allegati.map((a) =>
+                a.url ? (
+                  <a key={a.id} href={a.url} className="flex items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/70 px-4 py-3 shadow-sm">
+                    <span className="font-inter text-sm font-medium text-meetoo-accent-dark">{a.titolo}</span>
+                    <Download className="h-4 w-4 shrink-0 text-meetoo-accent-dark/60" />
+                  </a>
+                ) : (
+                  <div key={a.id} className="flex items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/50 px-4 py-3 shadow-sm">
+                    <span className="font-inter text-sm font-medium text-meetoo-accent-dark/70">{a.titolo}</span>
+                    <Lock className="h-4 w-4 shrink-0 text-meetoo-accent-dark/40" />
+                  </div>
+                ),
+              )}
+            </div>
+          </section>
+        )}
       </div>
 
       {!corso.sbloccato && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-meetoo-accent-dark/10 bg-meetoo-bg-light px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-3">
           <div className="mx-auto max-w-2xl">
-            <button
-              type="button"
-              className="w-full rounded-full bg-meetoo-accent-dark py-3.5 font-inter text-[12px] uppercase tracking-widest text-meetoo-bg-light"
-            >
-              Sblocca il corso · {euro(corso.prezzo ?? 0)}
-            </button>
+            <Sblocca corsoId={corso.id} etichetta={`Sblocca il corso · ${euro(totale)}`} />
             <p className="mt-2 text-center font-inter text-[11px] font-light text-meetoo-accent-dark/55">
-              Paghi una volta con carta o Apple Pay e il corso resta nel tuo account.
+              Paghi una volta con carta o Apple Pay e il corso resta nel tuo account.{bolloDi(corso.prezzo ?? 0) > 0 ? ' Il prezzo comprende 2 € di marca da bollo.' : ''}
             </p>
           </div>
         </div>

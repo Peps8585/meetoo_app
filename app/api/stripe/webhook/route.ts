@@ -1,6 +1,7 @@
 import { getStripe } from '@/lib/stripe'
 import { fulfillCheckoutSession, voidRefundedGift } from '@/lib/gift/fulfill'
 import { annullaOrdineRimborsato, chiudiOrdinePacchetto } from '@/lib/pacchetti/negozio'
+import { annullaOrdineContenutoRimborsato, chiudiOrdineContenuto } from '@/lib/contenuti-server/negozio'
 
 /**
  * Avvisi di Stripe. Pagamento riuscito: chiude il regalo anche se chi ha pagato
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
     const session = event.data.object
     if (session.metadata?.gift_card_id) await fulfillCheckoutSession(session.id)
     if (session.metadata?.package_order_id) await chiudiOrdinePacchetto(session.id)
+    if (session.metadata?.contenuto_order_id) await chiudiOrdineContenuto(session.id)
   }
   if (event.type === 'charge.refunded') {
     await voidRefundedGift(event.data.object.id)
@@ -30,6 +32,8 @@ export async function POST(request: Request) {
     const ch = event.data.object
     const pi = typeof ch.payment_intent === 'string' ? ch.payment_intent : ch.payment_intent?.id
     if (ch.refunded && pi) await annullaOrdineRimborsato(pi)
+    // corsi online: rimborso totale = accesso tolto
+    if (ch.refunded && pi) await annullaOrdineContenutoRimborsato(pi)
   }
   return Response.json({ ricevuto: true })
 }
