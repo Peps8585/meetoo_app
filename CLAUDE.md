@@ -1603,3 +1603,16 @@ tutto; gli eventi studiati col social manager entrano nell'app da qui. Prima di 
   alle 17.26 (main cb02a6c); online verificato: video identico al repo, copertina e poster 200. Token Vercel del Mac scaduto:
   lo stato del deployment non si legge dalla CLI/API, si verifica dai file online.
   Strumenti: registra2.mjs (data nascosta, attese segnate), prepara2.py, compone.html, render2.mjs, anteprima-riquadro.mjs.
+
+## 01/12/2026 · Contenuti online (corsi video, audio, testi, materiali)
+- Chiesto da Mattia (argomento Loft 3LDbcmfU9EaR1hTyRs7w). Pagina d'ingresso con carte per specialità, corsi per
+  specialità, lezione introduttiva libera, lezioni video (Bunny) / audio / testo, materiali, sblocco con Stripe
+  (bollo come i pacchetti), avvisi Telegram+email, rimborso = accesso tolto. Admin > Contenuti per lo studio;
+  lo studio vede bozze e apre tutto dall'app.
+- File: lib/contenuti.ts, lib/contenuti-server/{media,negozio,bunny}.ts, app/contenuti/**, app/admin/contenuti/**,
+  components/contenuti/*. Migrazioni 20261201100000-130000 (sul vero come blocco 14-contenuti, forma finale senza
+  contenuti_video). Video, audio, testi e allegati: tabelle senza lettura dal browser, consegna con URL a tempo.
+- Bunny: account di Mee Too (creato da Mattia 01/12), libreria «Mee Too corsi» 827702, solo Frankfurt, direct play
+  spento, dominio app.meetoopilates.com, embed token acceso. Chiavi su Vercel (LIBRARY_ID solo Production).
+- Vero aggiornato 12.31 (sì d1429362), pubblicato da Mattia 12.35 (main 091e0a4). Prova video su iPhone: a Mattia.
+- Dev: corsi d'esempio in MEE-TOO-APP-RILASCI/dati-prova/contenuti-esempio.sql; prove con prova-contenuti.mjs ecc.
