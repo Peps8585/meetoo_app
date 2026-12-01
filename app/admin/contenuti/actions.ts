@@ -95,6 +95,7 @@ export type DatiCorso = {
   gratuito: boolean
   prezzo: string // «19» o «19,50»
   pubblicato: boolean
+  a_goccia?: boolean
 }
 
 export async function salvaCorso(v: DatiCorso): Promise<Esito> {
@@ -108,7 +109,7 @@ export async function salvaCorso(v: DatiCorso): Promise<Esito> {
   const prezzo = v.gratuito ? null : Number(v.prezzo.replace(',', '.'))
   if (!v.gratuito && (!prezzo || prezzo <= 0 || prezzo > 1000)) return { ok: false, messaggio: 'Indica il prezzo in euro, per esempio 19.' }
   const supabase = await createClient()
-  const riga = { sezione: v.sezione, titolo, descrizione: v.descrizione.trim() || null, copertina: v.copertina, gratuito: v.gratuito, prezzo, pubblicato: v.pubblicato }
+  const riga = { sezione: v.sezione, titolo, descrizione: v.descrizione.trim() || null, copertina: v.copertina, gratuito: v.gratuito, prezzo, pubblicato: v.pubblicato, a_goccia: !!v.a_goccia }
   if (v.id) {
     const { error } = await supabase.from('contenuti_corsi').update(riga).eq('id', v.id)
     if (error) return { ok: false, messaggio: 'Non è stato possibile salvare. Riprova.' }

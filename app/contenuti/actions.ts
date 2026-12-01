@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { utenteDaSessione } from '@/lib/supabase/utente'
@@ -62,4 +63,22 @@ export async function sbloccaCorso(corsoId: string): Promise<{ url: string } | {
   await db.from('contenuti_ordini').update({ stripe_session_id: session.id }).eq('id', ordine.id)
   if (!session.url) return { error: 'Il pagamento non si è aperto. Riprova tra poco.' }
   return { url: session.url }
+}
+
+/**
+ * La cliente segna una lezione come finita (o toglie il segno). Nei corsi a goccia e' questo
+ * che apre la lezione dopo. Si puo' segnare solo una lezione che in questo momento e' aperta.
+ */
+export async function segnaLezione(lezioneId: string, finita: boolean): Promise<{ ok: boolean }> {
+  const supabase = await createClient()
+  const user = await utenteDaSessione(supabase)
+  if (!user) return { ok: false }
+  const { corsi } = await import('@/lib/contenuti')
+  const tutte = (await corsi(supabase, user.id)).flatMap((c) => c.lezioni)
+  const l = tutte.find((x) => x.id === lezioneId)
+  if (!l || (finita && !l.aperta)) return { ok: false }
+  if (finita) await supabase.from('contenuti_progressi').upsert({ client_id: user.id, lezione_id: lezioneId }, { ignoreDuplicates: true })
+  else await supabase.from('contenuti_progressi').delete().eq('client_id', user.id).eq('lezione_id', lezioneId)
+  revalidatePath('/contenuti', 'layout')
+  return { ok: true }
 }

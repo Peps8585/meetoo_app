@@ -1,13 +1,19 @@
 'use client'
 
-import { type ReactNode, useState } from 'react'
-import { FileText, Headphones, Lock, Play } from 'lucide-react'
+import { type ReactNode, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { Check, Clock, FileText, Headphones, Lock, Play } from 'lucide-react'
 import { type Corso, type Lezione, lezioneAperta } from '@/lib/contenuti'
 import type { Media } from '@/lib/contenuti-server/media'
 import LettoreAudio from '@/components/contenuti/LettoreAudio'
+import { segnaLezione } from '../actions'
 
 const Icona = ({ l, aperta }: { l: Lezione; aperta: boolean }) =>
-  !aperta ? (
+  aperta && l.finita ? (
+    <Check className="h-4 w-4 shrink-0 text-meetoo-accent-light" />
+  ) : l.inAttesa ? (
+    <Clock className="h-4 w-4 shrink-0 text-meetoo-accent-dark/40" />
+  ) : !aperta ? (
     <Lock className="h-4 w-4 shrink-0 text-meetoo-accent-dark/40" />
   ) : l.tipo === 'audio' ? (
     <Headphones className="h-4 w-4 shrink-0 text-meetoo-accent-dark/60" />
@@ -29,6 +35,14 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
   const n = corso.lezioni.findIndex((l) => l.id === scelta) + 1
   const aperta = !!lezione && lezioneAperta(corso, lezione)
   const m = lezione ? media[lezione.id] : undefined
+  const router = useRouter()
+  const [segno, parti] = useTransition()
+  const segna = (id: string, finita: boolean) =>
+    parti(async () => {
+      await segnaLezione(id, finita)
+      router.refresh()
+    })
+  const dopo = lezione ? corso.lezioni[corso.lezioni.findIndex((l) => l.id === lezione.id) + 1] : undefined
 
   const fondo = (
     <>
@@ -50,7 +64,7 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
   if (aperta && m?.tipo === 'video') {
     riquadro = (
       <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-2xl bg-black shadow-sm">
-        <iframe key={m.url} src={m.url} title={lezione?.titolo} className="absolute inset-0 h-full w-full" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        <iframe key={m.url} src={m.url} title={lezione?.titolo} className="absolute inset-0 h-full w-full" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
       </div>
     )
   } else if (aperta && m?.tipo === 'audio') {
@@ -83,6 +97,30 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
   return (
     <>
       {riquadro}
+      {aperta && lezione && (corso.a_goccia || lezione.finita) && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          {lezione.finita ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 font-inter text-sm text-meetoo-accent-dark">
+                <Check className="h-4 w-4 text-meetoo-accent-light" /> Lezione finita
+              </span>
+              {dopo?.aperta ? (
+                <button type="button" onClick={() => setScelta(dopo.id)} className="rounded-full bg-meetoo-accent-dark px-4 py-2 font-inter text-[11px] uppercase tracking-widest text-meetoo-bg-light">
+                  Lezione dopo
+                </button>
+              ) : (
+                <button type="button" disabled={segno} onClick={() => segna(lezione.id, false)} className="font-inter text-[11px] uppercase tracking-widest text-meetoo-accent-dark/50">
+                  Togli il segno
+                </button>
+              )}
+            </>
+          ) : (
+            <button type="button" disabled={segno} onClick={() => segna(lezione.id, true)} className="w-full rounded-full border border-meetoo-accent-dark/30 bg-white/70 py-3 font-inter text-[11px] uppercase tracking-widest text-meetoo-accent-dark disabled:opacity-50">
+              {segno ? 'Un momento…' : 'Ho finito questa lezione'}
+            </button>
+          )}
+        </div>
+      )}
       {intestazione}
 
       <ol className="mt-5 space-y-2">
@@ -102,7 +140,7 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
                 <span className="min-w-0 flex-1">
                   <span className="block font-inter text-sm font-medium text-meetoo-accent-dark">{l.titolo}</span>
                   <span className="block font-inter text-xs font-light text-meetoo-accent-dark/50">
-                    {[l.durata_min ? `${l.durata_min} minuti` : null, l.tipo === 'audio' ? 'audio' : l.tipo === 'testo' ? 'da leggere' : null].filter(Boolean).join(' · ')}
+                    {[l.durata_min ? `${l.durata_min} minuti` : null, l.tipo === 'audio' ? 'audio' : l.tipo === 'testo' ? 'da leggere' : null, l.inAttesa ? 'si apre quando finisci la precedente' : null].filter(Boolean).join(' · ')}
                     {l.libera && !corso.sbloccato && (
                       <span className="ml-1.5 font-semibold text-meetoo-accent-light">
                         · {l.tipo === 'audio' ? 'ascolta gratis' : l.tipo === 'testo' ? 'leggi gratis' : 'guarda gratis'}

@@ -32,6 +32,7 @@ type Corso = {
   gratuito: boolean
   prezzo: number | null
   pubblicato: boolean
+  a_goccia: boolean
   lezioni: Lezione[]
   allegati: { id: string; titolo: string }[]
 }
@@ -67,7 +68,7 @@ export default function EditorCorso({ studioId, corso, sezioni, file, video }: {
 
   function salvaDati() {
     parti(async () => {
-      const r = await salvaCorso({ id: c.id, sezione: c.sezione, titolo: c.titolo, descrizione: c.descrizione, copertina: c.copertina, gratuito: c.gratuito, prezzo: c.prezzo, pubblicato: c.pubblicato })
+      const r = await salvaCorso({ id: c.id, sezione: c.sezione, titolo: c.titolo, descrizione: c.descrizione, copertina: c.copertina, gratuito: c.gratuito, prezzo: c.prezzo, pubblicato: c.pubblicato, a_goccia: c.a_goccia })
       esito(r)
       router.refresh()
     })
@@ -179,6 +180,16 @@ export default function EditorCorso({ studioId, corso, sezioni, file, video }: {
             <button type="button" className={scelta(c.pubblicato)} onClick={() => setC({ ...c, pubblicato: true })}>Pubblicato</button>
             <button type="button" className={scelta(!c.pubblicato)} onClick={() => setC({ ...c, pubblicato: false })}>Bozza</button>
           </div>
+        </div>
+        <div>
+          <span className={etichetta}>Lezioni a goccia</span>
+          <div className="flex gap-2">
+            <button type="button" className={scelta(!c.a_goccia)} onClick={() => setC({ ...c, a_goccia: false })}>Tutte subito</button>
+            <button type="button" className={scelta(c.a_goccia)} onClick={() => setC({ ...c, a_goccia: true })}>Una alla volta</button>
+          </div>
+          <p className="mt-1.5 font-inter text-xs font-light text-meetoo-accent-dark/55">
+            Una alla volta: la lezione dopo si apre quando la cliente tocca «Ho finito questa lezione» su quella prima.
+          </p>
         </div>
         <button type="button" className={scuro} disabled={inCorso} onClick={salvaDati}>Salva il corso</button>
       </section>

@@ -15,7 +15,7 @@ export default async function AdminCorsoPage({ params }: { params: Promise<{ id:
   const [{ data: corso }, { data: sezioni }] = await Promise.all([
     supabase
       .from('contenuti_corsi')
-      .select('id, sezione, titolo, descrizione, copertina, gratuito, prezzo, pubblicato, lezioni:contenuti_lezioni(id, titolo, durata_min, ordine, tipo, libera), allegati:contenuti_allegati(id, titolo, ordine)')
+      .select('id, sezione, titolo, descrizione, copertina, gratuito, prezzo, pubblicato, a_goccia, lezioni:contenuti_lezioni(id, titolo, durata_min, ordine, tipo, libera), allegati:contenuti_allegati(id, titolo, ordine)')
       .eq('id', id)
       .eq('studio_id', staff.studioId)
       .maybeSingle(),
