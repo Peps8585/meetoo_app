@@ -16,8 +16,9 @@ const DUE_ORE = 2 * 60 * 60
 
 /** Lettore Bunny con token: sha256(chiave + id video + scadenza), in esadecimale. */
 export function urlBunny(videoId: string): string | null {
-  const lib = process.env.BUNNY_STREAM_LIBRARY_ID
-  const chiave = process.env.BUNNY_STREAM_TOKEN_KEY
+  // trim: un copia e incolla da Bunny puo' portarsi dietro spazi o a capo, e la firma non torna piu'
+  const lib = process.env.BUNNY_STREAM_LIBRARY_ID?.trim()
+  const chiave = process.env.BUNNY_STREAM_TOKEN_KEY?.trim()
   if (!lib) return null
   const base = `https://iframe.mediadelivery.net/embed/${lib}/${videoId}?autoplay=false&preload=true&responsive=true`
   if (!chiave) return base
@@ -64,4 +65,29 @@ export async function allegatiDelCorso(corso: Corso): Promise<{ id: string; tito
       return { id: a.id, titolo: a.titolo, url: f?.signedUrl ?? null }
     }),
   )
+}
+
+/**
+ * Controllo per lo studio (Admin > Contenuti): chiede a Bunny il lettore di un video, come farebbe
+ * il telefono di una cliente, e dice se lo mostra. Non rivela le chiavi: solo se ci sono e se funzionano.
+ */
+export async function controlloVideo(): Promise<{ esito: 'ok' | 'rifiutato' | 'senza-chiave' | 'nessun-video' | 'errore'; dettaglio?: string }> {
+  if (!process.env.BUNNY_STREAM_LIBRARY_ID?.trim()) return { esito: 'senza-chiave', dettaglio: 'manca l’ID della libreria' }
+  if (!process.env.BUNNY_STREAM_TOKEN_KEY?.trim()) return { esito: 'senza-chiave', dettaglio: 'manca la chiave del lettore' }
+  const { data } = await createAdminClient().from('contenuti_media').select('bunny_video').not('bunny_video', 'is', null).limit(1).maybeSingle()
+  if (!data?.bunny_video) return { esito: 'nessun-video' }
+  const url = urlBunny(data.bunny_video)
+  if (!url) return { esito: 'senza-chiave' }
+  try {
+    const r = await fetch(url, { headers: { Referer: 'https://app.meetoopilates.com/' }, cache: 'no-store' })
+    const html = await r.text()
+    const titolo = html.match(/<title>\s*([^<]*?)\s*<\/title>/)?.[1] ?? ''
+    if (/^40[13]/.test(titolo) || r.status === 403) {
+      const k = process.env.BUNNY_STREAM_TOKEN_KEY ?? ''
+      return { esito: 'rifiutato', dettaglio: `chiave del lettore lunga ${k.trim().length} caratteri${k !== k.trim() ? ', con spazi intorno' : ''}` }
+    }
+    return { esito: 'ok' }
+  } catch {
+    return { esito: 'errore' }
+  }
 }

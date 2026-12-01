@@ -8,11 +8,11 @@ import { createHash } from 'node:crypto'
  * Il video non passa dal nostro server: il telefono o il computer dello studio lo manda
  * direttamente a Bunny, con una firma che vale poche ore e solo per quel video.
  */
-export const bunnyAttivo = () => !!(process.env.BUNNY_STREAM_LIBRARY_ID && process.env.BUNNY_STREAM_API_KEY)
+export const bunnyAttivo = () => !!(process.env.BUNNY_STREAM_LIBRARY_ID?.trim() && process.env.BUNNY_STREAM_API_KEY?.trim())
 
 export async function creaVideoBunny(titolo: string): Promise<{ videoId: string; libreria: string; scade: number; firma: string } | null> {
-  const lib = process.env.BUNNY_STREAM_LIBRARY_ID
-  const key = process.env.BUNNY_STREAM_API_KEY
+  const lib = process.env.BUNNY_STREAM_LIBRARY_ID?.trim()
+  const key = process.env.BUNNY_STREAM_API_KEY?.trim()
   if (!lib || !key) return null
   const r = await fetch(`https://video.bunnycdn.com/library/${lib}/videos`, {
     method: 'POST',
@@ -31,8 +31,8 @@ export async function creaVideoBunny(titolo: string): Promise<{ videoId: string;
 }
 
 export async function cancellaVideoBunny(videoId: string): Promise<void> {
-  const lib = process.env.BUNNY_STREAM_LIBRARY_ID
-  const key = process.env.BUNNY_STREAM_API_KEY
+  const lib = process.env.BUNNY_STREAM_LIBRARY_ID?.trim()
+  const key = process.env.BUNNY_STREAM_API_KEY?.trim()
   if (!lib || !key) return
   await fetch(`https://video.bunnycdn.com/library/${lib}/videos/${videoId}`, { method: 'DELETE', headers: { AccessKey: key } }).catch(() => {})
 }

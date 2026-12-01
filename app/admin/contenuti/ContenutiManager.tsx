@@ -16,7 +16,7 @@ export type RigaCorso = { id: string; sezione: string; titolo: string; gratuito:
 type BozzaSezione = { id?: string; nome: string; immagine: string | null; pubblicata: boolean; ordine: number }
 
 /** Elenco delle specialita' (con la scheda per crearle e cambiarle) e dei corsi divisi per specialita'. */
-export default function ContenutiManager({ studioId, sezioni, corsi, video }: { studioId: string; sezioni: RigaSezione[]; corsi: RigaCorso[]; video: boolean }) {
+export default function ContenutiManager({ studioId, sezioni, corsi, video, avvisoVideo }: { studioId: string; sezioni: RigaSezione[]; corsi: RigaCorso[]; video: boolean; avvisoVideo?: string | null }) {
   const router = useRouter()
   const foto = useRef<HTMLInputElement>(null)
   const [sez, setSez] = useState<BozzaSezione | null>(null)
@@ -42,6 +42,9 @@ export default function ContenutiManager({ studioId, sezioni, corsi, video }: { 
 
   return (
     <div className="space-y-8">
+      {avvisoVideo && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 font-inter text-sm font-light text-red-800">{avvisoVideo}</div>
+      )}
       {!video && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 font-inter text-sm font-light text-amber-900">
           Lo spazio dei video non è ancora collegato: per ora puoi caricare lezioni audio, testi e materiali. I video si aggiungono appena è attivo.

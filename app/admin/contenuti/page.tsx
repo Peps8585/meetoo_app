@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getAdminStaff } from '@/lib/gift/staff'
 import { bunnyAttivo } from '@/lib/contenuti-server/bunny'
+import { controlloVideo } from '@/lib/contenuti-server/media'
 import ContenutiManager, { type RigaCorso, type RigaSezione } from './ContenutiManager'
 
 // Contenuti online, lato studio (Mattia 01/12/2026): le specialita' con la loro immagine e i corsi.
@@ -19,6 +20,14 @@ export default async function AdminContenutiPage() {
       .order('ordine'),
   ])
 
+  const video = bunnyAttivo() ? await controlloVideo() : null
+  const avvisoVideo =
+    video?.esito === 'rifiutato'
+      ? `Lo spazio dei video rifiuta l’app: la chiave del lettore (BUNNY_STREAM_TOKEN_KEY su Vercel) non è quella giusta (${video.dettaglio}).`
+      : video?.esito === 'senza-chiave'
+        ? `Lo spazio dei video non è configurato del tutto: ${video.dettaglio ?? 'manca una chiave'}.`
+        : null
+
   return (
     <div className="max-w-2xl p-5 sm:p-8">
       <div className="mb-6">
@@ -33,6 +42,7 @@ export default async function AdminContenutiPage() {
         sezioni={(sezioni ?? []) as RigaSezione[]}
         corsi={((corsi ?? []) as (Omit<RigaCorso, 'lezioni'> & { lezioni: { id: string }[] })[]).map((c) => ({ ...c, prezzo: c.prezzo == null ? null : Number(c.prezzo), lezioni: c.lezioni.length }))}
         video={bunnyAttivo()}
+        avvisoVideo={avvisoVideo}
       />
     </div>
   )
