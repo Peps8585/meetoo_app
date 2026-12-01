@@ -44,3 +44,15 @@ export async function corsi(supabase: SupabaseClient, userId: string): Promise<C
 export function sezioni(lista: Corso[]): string[] {
   return [...new Set(lista.map((c) => c.sezione))]
 }
+
+export type Sezione = { id: string; nome: string; slug: string; immagine: string | null; ordine: number }
+
+/** Le specialita' pubblicate, nell'ordine scelto dallo studio. */
+export async function sezioniStudio(supabase: SupabaseClient): Promise<Sezione[]> {
+  const { data } = await supabase
+    .from('contenuti_sezioni')
+    .select('id, nome, slug, immagine, ordine')
+    .eq('pubblicata', true)
+    .order('ordine')
+  return (data ?? []) as Sezione[]
+}

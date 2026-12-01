@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { utenteDaSessione } from '@/lib/supabase/utente'
-import { corsi, durataTotale, euro } from '@/lib/contenuti'
+import { corsi, durataTotale, euro, sezioniStudio } from '@/lib/contenuti'
 import Lezioni from './Lezioni'
 
 // Un corso: in alto il video della lezione scelta, sotto l'elenco delle lezioni.
@@ -15,12 +15,14 @@ export default async function CorsoPage({ params }: { params: Promise<{ id: stri
   if (!utente) redirect('/login')
   const corso = (await corsi(supabase, utente.id)).find((c) => c.id === id)
   if (!corso) notFound()
+  const sezione = (await sezioniStudio(supabase)).find((s) => s.nome === corso.sezione)
+  const indietro = sezione ? `/contenuti/s/${sezione.slug}` : '/contenuti'
 
   return (
     <main className={`min-h-screen bg-meetoo-bg-light px-4 py-6 sm:px-6 sm:py-10 ${corso.sbloccato ? '' : 'pb-36'}`}>
       <div className="mx-auto max-w-2xl">
-        <Link href="/contenuti" className="font-inter text-[11px] uppercase tracking-widest text-meetoo-accent-dark/60">
-          ← Contenuti
+        <Link href={indietro} className="font-inter text-[11px] uppercase tracking-widest text-meetoo-accent-dark/60">
+          ← {sezione?.nome ?? 'Contenuti'}
         </Link>
 
         <Lezioni

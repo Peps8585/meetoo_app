@@ -3,8 +3,7 @@ import { redirect } from 'next/navigation'
 import { Play } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { utenteDaSessione } from '@/lib/supabase/utente'
-import { corsi } from '@/lib/contenuti'
-import Catalogo from './Catalogo'
+import { corsi, sezioniStudio } from '@/lib/contenuti'
 
 // Contenuti online dello studio. Finche' non c'e' nessun corso pubblicato resta la pagina che
 // li annuncia (Mattia 24/11/2026); poi diventa l'elenco, una sezione alla volta (01/12/2026).
@@ -12,18 +11,38 @@ export default async function ContenutiPage() {
   const supabase = await createClient()
   const utente = await utenteDaSessione(supabase)
   if (!utente) redirect('/login')
-  const lista = await corsi(supabase, utente.id)
+  const [lista, sezioni] = await Promise.all([corsi(supabase, utente.id), sezioniStudio(supabase)])
 
-  if (lista.length > 0) {
+  // pagina d'ingresso: una carta per specialita' con la sua immagine (Mattia 01/12/2026)
+  if (sezioni.length > 0) {
     return (
       <main className="min-h-screen bg-meetoo-bg-light px-4 py-8 sm:px-6 sm:py-12">
         <div className="mx-auto max-w-2xl">
           <p className="font-inter text-[11px] font-semibold uppercase tracking-[0.3em] text-meetoo-accent-dark/50">Mee Too Pilates</p>
           <h1 className="font-inter text-3xl font-extrabold uppercase tracking-wide text-meetoo-accent-dark">Contenuti</h1>
           <p className="mb-6 mt-2 font-inter text-sm font-light leading-relaxed text-meetoo-accent-dark/70">
-            Lezioni e pratiche da fare a casa, quando hai un momento: alcune sono libere, altre si sbloccano una volta sola e restano tue.
+            Lezioni e pratiche da fare a casa, quando hai un momento. Scegli da cosa vuoi partire.
           </p>
-          <Catalogo corsi={lista} />
+          <div className="grid grid-cols-2 gap-3">
+            {sezioni.map((s) => {
+              const n = lista.filter((c) => c.sezione === s.nome).length
+              return (
+                <Link key={s.id} href={`/contenuti/s/${s.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-meetoo-bg-dark/30 shadow-sm">
+                  {s.immagine && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={s.immagine} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                  <div className="absolute inset-x-3 bottom-3">
+                    <p className="font-inter text-lg font-bold leading-tight text-white">{s.nome}</p>
+                    <p className="mt-0.5 font-inter text-[11px] font-light uppercase tracking-widest text-white/80">
+                      {n === 0 ? 'In arrivo' : `${n} ${n === 1 ? 'corso' : 'corsi'}`}
+                    </p>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
         </div>
       </main>
     )
