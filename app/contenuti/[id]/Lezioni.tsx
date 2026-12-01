@@ -64,7 +64,7 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
   if (aperta && m?.tipo === 'video') {
     riquadro = (
       <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-2xl bg-black shadow-sm">
-        <iframe key={m.url} src={m.url} title={lezione?.titolo} className="absolute inset-0 h-full w-full" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        <iframe key={m.url} src={m.url} title={lezione?.titolo} className="absolute inset-0 h-full w-full" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="origin" />
       </div>
     )
   } else if (aperta && m?.tipo === 'audio') {
