@@ -55,6 +55,9 @@ export default async function CorsoPage({ params, searchParams }: { params: Prom
             <h1 className="mt-1 font-inter text-2xl font-extrabold leading-tight text-meetoo-accent-dark">{corso.titolo}</h1>
             <p className="mt-1 font-inter text-xs font-light text-meetoo-accent-dark/55">
               {corso.lezioni.length} lezioni · {durataTotale(corso)} minuti{corso.gratuito ? ' · libero' : ''}
+                  {corso.lezioni.some((l) => l.finita) && (
+                    <span className="font-semibold text-meetoo-accent-light"> · {corso.lezioni.filter((l) => l.finita).length} di {corso.lezioni.length} fatte</span>
+                  )}
             </p>
             {corso.descrizione && (
               <p className="mt-3 font-inter text-[15px] font-light leading-relaxed text-meetoo-accent-dark/80">{corso.descrizione}</p>

@@ -10,7 +10,7 @@ const tempo = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${Stri
  * cerchio del play, come per i video; toccato il play, sotto compare una barra sottile con
  * play/pausa, tempo e avanzamento. Uguale su iPhone e Android, niente volume (si usano i tasti).
  */
-export default function LettoreAudio({ url, copertina, titolo }: { url: string; copertina: React.ReactNode; titolo: React.ReactNode }) {
+export default function LettoreAudio({ url, copertina, titolo, onFine }: { url: string; copertina: React.ReactNode; titolo: React.ReactNode; onFine?: () => void }) {
   const a = useRef<HTMLAudioElement>(null)
   const [avviato, setAvviato] = useState(false)
   const [suona, setSuona] = useState(false)
@@ -47,7 +47,7 @@ export default function LettoreAudio({ url, copertina, titolo }: { url: string; 
         preload="metadata"
         onPlay={() => setSuona(true)}
         onPause={() => setSuona(false)}
-        onEnded={() => setSuona(false)}
+        onEnded={() => { setSuona(false); onFine?.() }}
         onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDurata(e.currentTarget.duration)}
       />

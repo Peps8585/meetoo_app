@@ -68,7 +68,7 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
       </div>
     )
   } else if (aperta && m?.tipo === 'audio') {
-    riquadro = <LettoreAudio key={m.url} url={m.url} copertina={fondo} titolo={titoloSopra} />
+    riquadro = <LettoreAudio key={m.url} url={m.url} copertina={fondo} titolo={titoloSopra} onFine={() => lezione && !lezione.finita && segna(lezione.id, true)} />
   } else if (aperta && m?.tipo === 'testo') {
     riquadro = (
       <div className="mt-4 rounded-2xl border border-white/80 bg-white/80 px-5 py-5 shadow-sm">
@@ -80,14 +80,18 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
       </div>
     )
   } else {
+    const manca = aperta && m?.tipo === 'manca'
     riquadro = (
       <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-2xl bg-meetoo-accent-dark shadow-sm">
         {fondo}
-        <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-lg">
-          {aperta ? <Play className="h-7 w-7 translate-x-[2px] text-[#2c2c2c]" fill="currentColor" /> : <Lock className="h-6 w-6 text-[#2c2c2c]" />}
-        </span>
-        {aperta && m?.tipo === 'manca' && (
-          <p className="absolute left-4 right-4 top-3 font-inter text-xs font-light text-white/85">Questa lezione arriva a breve.</p>
+        {manca ? (
+          <p className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white/90 px-4 py-2 font-inter text-xs font-medium text-meetoo-accent-dark shadow">
+            Questa lezione arriva a breve
+          </p>
+        ) : (
+          <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-lg">
+            {aperta ? <Play className="h-7 w-7 translate-x-[2px] text-[#2c2c2c]" fill="currentColor" /> : <Lock className="h-6 w-6 text-[#2c2c2c]" />}
+          </span>
         )}
         {titoloSopra}
       </div>
@@ -140,7 +144,7 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
                 <span className="min-w-0 flex-1">
                   <span className="block font-inter text-sm font-medium text-meetoo-accent-dark">{l.titolo}</span>
                   <span className="block font-inter text-xs font-light text-meetoo-accent-dark/50">
-                    {[l.durata_min ? `${l.durata_min} minuti` : null, l.tipo === 'audio' ? 'audio' : l.tipo === 'testo' ? 'da leggere' : null, l.inAttesa ? 'si apre quando finisci la precedente' : null].filter(Boolean).join(' · ')}
+                    {[l.durata_min ? `${l.durata_min} minuti` : null, l.tipo === 'audio' ? 'audio' : l.tipo === 'testo' ? 'da leggere' : null, l.inAttesa ? 'dopo la precedente' : null].filter(Boolean).join(' · ')}
                     {l.libera && !corso.sbloccato && (
                       <span className="ml-1.5 font-semibold text-meetoo-accent-light">
                         · {l.tipo === 'audio' ? 'ascolta gratis' : l.tipo === 'testo' ? 'leggi gratis' : 'guarda gratis'}
