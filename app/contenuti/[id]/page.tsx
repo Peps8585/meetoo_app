@@ -41,7 +41,7 @@ export default async function CorsoPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {!corso.sbloccato && (
-        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 border-t border-meetoo-accent-dark/10 bg-meetoo-bg-light/95 px-4 pb-3 pt-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-meetoo-accent-dark/10 bg-meetoo-bg-light px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-3">
           <div className="mx-auto max-w-2xl">
             <button
               type="button"
