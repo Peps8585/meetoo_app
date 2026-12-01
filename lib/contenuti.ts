@@ -15,6 +15,7 @@ export type Corso = {
   gratuito: boolean
   prezzo: number | null
   ordine: number
+  pubblicato: boolean
   lezioni: Lezione[]
   allegati: { id: string; titolo: string; ordine: number }[]
   sbloccato: boolean
@@ -25,23 +26,28 @@ export const euro = (n: number) =>
 
 export const durataTotale = (c: Pick<Corso, 'lezioni'>) => c.lezioni.reduce((t, l) => t + (l.durata_min ?? 0), 0)
 
-/** I corsi pubblicati con le loro lezioni, e se la cliente puo' guardarli. */
+/**
+ * I corsi con le loro lezioni, e se chi guarda puo' aprirli. Le clienti vedono solo i corsi
+ * pubblicati (lo decidono le regole del database); lo studio vede anche le bozze e apre tutto,
+ * cosi' puo' controllare un corso dall'app prima di renderlo visibile.
+ */
 export async function corsi(supabase: SupabaseClient, userId: string): Promise<Corso[]> {
-  const [{ data: righe }, { data: accessi }] = await Promise.all([
+  const [{ data: righe }, { data: accessi }, { data: chi }] = await Promise.all([
     supabase
       .from('contenuti_corsi')
-      .select('id, sezione, titolo, descrizione, copertina, gratuito, prezzo, ordine, lezioni:contenuti_lezioni(id, titolo, durata_min, ordine, tipo, libera), allegati:contenuti_allegati(id, titolo, ordine)')
-      .eq('pubblicato', true)
+      .select('id, sezione, titolo, descrizione, copertina, gratuito, prezzo, ordine, pubblicato, lezioni:contenuti_lezioni(id, titolo, durata_min, ordine, tipo, libera), allegati:contenuti_allegati(id, titolo, ordine)')
       .order('ordine'),
     supabase.from('contenuti_accessi').select('corso_id').eq('client_id', userId),
+    supabase.from('profiles').select('role').eq('id', userId).maybeSingle(),
   ])
+  const studio = chi?.role === 'admin'
   const miei = new Set((accessi ?? []).map((a: { corso_id: string }) => a.corso_id))
   return ((righe ?? []) as Omit<Corso, 'sbloccato'>[]).map((c) => ({
     ...c,
     prezzo: c.prezzo == null ? null : Number(c.prezzo),
     lezioni: [...(c.lezioni ?? [])].sort((a, b) => a.ordine - b.ordine),
     allegati: [...(c.allegati ?? [])].sort((a, b) => a.ordine - b.ordine),
-    sbloccato: c.gratuito || miei.has(c.id),
+    sbloccato: studio || c.gratuito || miei.has(c.id),
   }))
 }
 
@@ -52,12 +58,11 @@ export function sezioni(lista: Corso[]): string[] {
 
 export type Sezione = { id: string; nome: string; slug: string; immagine: string | null; ordine: number }
 
-/** Le specialita' pubblicate, nell'ordine scelto dallo studio. */
+/** Le specialita' (alle clienti solo quelle visibili, allo studio tutte), nell'ordine scelto. */
 export async function sezioniStudio(supabase: SupabaseClient): Promise<Sezione[]> {
   const { data } = await supabase
     .from('contenuti_sezioni')
     .select('id, nome, slug, immagine, ordine')
-    .eq('pubblicata', true)
     .order('ordine')
   return (data ?? []) as Sezione[]
 }

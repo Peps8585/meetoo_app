@@ -45,7 +45,10 @@ export default async function CorsoPage({ params, searchParams }: { params: Prom
             <>
             <div className="mt-5 flex items-center gap-2">
                   <p className="font-inter text-[11px] font-semibold uppercase tracking-[0.25em] text-meetoo-accent-light">{corso.sezione}</p>
-                  {corso.sbloccato && !corso.gratuito && (
+                  {!corso.pubblicato && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-inter text-[10px] font-semibold uppercase tracking-widest text-amber-900">Bozza, le clienti non lo vedono</span>
+                  )}
+                  {corso.pubblicato && corso.sbloccato && !corso.gratuito && (
                     <span className="rounded-full bg-meetoo-accent-dark px-2.5 py-0.5 font-inter text-[10px] font-semibold uppercase tracking-widest text-meetoo-bg-light">Tuo</span>
                   )}
                 </div>

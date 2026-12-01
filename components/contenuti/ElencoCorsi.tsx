@@ -14,7 +14,7 @@ export default function ElencoCorsi({ corsi }: { corsi: Corso[] }) {
               <img src={urlCopertina(c.copertina) ?? ''} alt="" className="absolute inset-0 h-full w-full object-cover" />
             )}
             <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 font-inter text-[10px] font-semibold uppercase tracking-widest text-meetoo-accent-dark">
-              {c.sbloccato ? (c.gratuito ? 'Libero' : 'Tuo') : euro(c.prezzo ?? 0)}
+              {!c.pubblicato ? 'Bozza' : c.gratuito ? 'Libero' : c.sbloccato ? 'Tuo' : euro(c.prezzo ?? 0)}
             </span>
             <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow">
               {c.sbloccato ? <Play className="h-5 w-5 translate-x-[1px] text-[#2c2c2c]" fill="currentColor" /> : <Lock className="h-5 w-5 text-[#2c2c2c]" />}
