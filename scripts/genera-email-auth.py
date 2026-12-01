@@ -21,6 +21,13 @@ BG, INK, ACCENT, SAGE = "#f5f0e8", "#2c2c2c", "#a8876a", "#7d8b78"
 FONT = "font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;"
 LOGO = "https://regali.meetoopilates.com/brand/email-logo.png"
 
+# Dal 01/12/2026 i pulsanti portano a /auth/conferma con il codice del link (token_hash) invece
+# di {{ .ConfirmationURL }}: cosi' il link funziona in qualunque browser si apra la mail
+# (prima doveva essere lo stesso da cui si era fatta la richiesta, e dall'app installata
+# sull'iPhone risultava «scaduto»).
+def link(tipo):
+    return "https://app.meetoopilates.com/auth/conferma?token_hash={{ .TokenHash }}&type=" + tipo
+
 
 def pulsante(href, testo):
     return f"""<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px auto 0;">
@@ -80,7 +87,7 @@ EMAIL = [
         titolo("Ci sei quasi")
         + paragrafo("Ciao,")
         + paragrafo("manca solo un passaggio: conferma la tua email e il tuo account Mee Too è pronto. Da lì prenoti le lezioni e vedi quante te ne restano.")
-        + pulsante("{{ .ConfirmationURL }}", "Conferma l'email")
+        + pulsante(link("signup"), "Conferma l'email")
         + paragrafo("Se non hai chiesto tu di registrarti, ignora questa email: senza conferma l'account non si attiva.", piccolo=True),
     ),
     (
@@ -88,7 +95,7 @@ EMAIL = [
         titolo("Ti aspettiamo")
         + paragrafo("Ciao,")
         + paragrafo("lo studio Mee Too Pilates ti ha creato un account. Scegli la tua password e sei dentro.")
-        + pulsante("{{ .ConfirmationURL }}", "Attiva l'account")
+        + pulsante(link("invite"), "Attiva l'account")
         + paragrafo("Se pensi che sia un errore, scrivici su WhatsApp al 389 295 2958.", piccolo=True),
     ),
     (
@@ -96,7 +103,7 @@ EMAIL = [
         titolo("Entra in Mee Too")
         + paragrafo("Ciao,")
         + paragrafo("ecco il link per entrare nel tuo account senza password. Funziona una volta sola e scade dopo poco.")
-        + pulsante("{{ .ConfirmationURL }}", "Entra")
+        + pulsante(link("magiclink"), "Entra")
         + paragrafo("Se non l'hai chiesto tu, ignora questa email: nessuno può entrare senza questo link.", piccolo=True),
     ),
     (
@@ -104,7 +111,7 @@ EMAIL = [
         titolo("Nuovo indirizzo email")
         + paragrafo("Ciao,")
         + paragrafo("hai chiesto di usare <strong>{{ .NewEmail }}</strong> per il tuo account Mee Too al posto di {{ .Email }}. Conferma dal pulsante e il cambio è fatto.")
-        + pulsante("{{ .ConfirmationURL }}", "Conferma il cambio")
+        + pulsante(link("email_change"), "Conferma il cambio")
         + paragrafo("Se non l'hai chiesto tu, ignora questa email: l'indirizzo resta quello di prima.", piccolo=True),
     ),
     (
@@ -112,7 +119,7 @@ EMAIL = [
         titolo("Nuova password")
         + paragrafo("Ciao,")
         + paragrafo("hai chiesto di cambiare la password del tuo account Mee Too. Il link funziona una volta sola e scade dopo poco.")
-        + pulsante("{{ .ConfirmationURL }}", "Scegli la password")
+        + pulsante(link("recovery"), "Scegli la password")
         + paragrafo("Se non l'hai chiesto tu, ignora questa email: la tua password resta quella di prima.", piccolo=True),
     ),
     (
@@ -140,7 +147,7 @@ def main():
         f.write("\n".join(indice) + "\n")
 
     if len(sys.argv) > 1:
-        esempi = {"{{ .ConfirmationURL }}": "#", "{{ .Email }}": "marta@esempio.it",
+        esempi = {"{{ .ConfirmationURL }}": "#", "{{ .TokenHash }}": "esempio", "{{ .Email }}": "marta@esempio.it",
                   "{{ .NewEmail }}": "marta.nuova@esempio.it", "{{ .Token }}": "482913"}
         blocchi = []
         for nome, supabase, oggetto, corpo in EMAIL:
