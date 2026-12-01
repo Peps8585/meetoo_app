@@ -68,7 +68,7 @@ export default function ContenutiManager({ studioId, sezioni, corsi, video }: { 
               <span className="min-w-0 flex-1">
                 <span className="block font-inter text-sm font-medium text-meetoo-accent-dark">{s.nome}</span>
                 <span className="block font-inter text-xs font-light text-meetoo-accent-dark/55">
-                  {(() => { const n = corsi.filter((c) => c.sezione === s.nome).length; return `${n} ${n === 1 ? 'corso' : 'corsi'}` })()} · {s.pubblicata ? 'visibile' : 'nascosta'}
+                  {(() => { const n = corsi.filter((c) => c.sezione === s.nome).length; return n === 0 ? 'nessun corso' : `${n} ${n === 1 ? 'corso' : 'corsi'}` })()} · {s.pubblicata ? 'visibile' : 'nascosta'}
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-meetoo-accent-dark/40" />
