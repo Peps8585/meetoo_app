@@ -99,7 +99,7 @@ export default function AdminNav() {
         id="admin-sidebar"
         aria-label="Navigazione pannello admin"
         className={[
-          'fixed top-0 left-0 h-full w-60 z-40 bg-meetoo-accent-dark flex flex-col',
+          'fixed top-0 left-0 h-[100dvh] w-60 z-40 bg-meetoo-accent-dark flex flex-col overflow-y-auto overscroll-contain',
           'transition-transform duration-300 ease-in-out',
           open ? 'translate-x-0' : '-translate-x-full',
           // Desktop: comportamento identico a prima — sempre visibile, z-20
