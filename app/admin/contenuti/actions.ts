@@ -231,7 +231,7 @@ export async function preparaVideo(lezioneId: string): Promise<{ ok: true; video
   if (!l) return { ok: false, messaggio: 'Solo lo studio può farlo.' }
   const { data: lez } = await createAdminClient().from('contenuti_lezioni').select('titolo').eq('id', lezioneId).maybeSingle()
   const v = await creaVideoBunny(lez?.titolo ?? 'Lezione')
-  if (!v) return { ok: false, messaggio: 'Lo spazio dei video (Bunny) non è ancora collegato all’app.' }
+  if (!v) return { ok: false, messaggio: 'Lo spazio dei video non è ancora collegato all’app.' }
   return { ok: true, ...v }
 }
 
@@ -243,7 +243,7 @@ export async function collegaVideo(lezioneId: string, videoId: string): Promise<
   await eliminaFileLezione(lezioneId)
   await createAdminClient().from('contenuti_media').insert({ lezione_id: lezioneId, bunny_video: videoId })
   aggiorna(l.corso_id)
-  return { ok: true, messaggio: 'Video caricato. Bunny lo prepara in qualche minuto.' }
+  return { ok: true, messaggio: 'Video caricato. Sarà pronto da guardare tra qualche minuto.' }
 }
 
 // ── materiali (schede, PDF, bonus) ───────────────────────────────────────────

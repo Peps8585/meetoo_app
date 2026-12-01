@@ -279,7 +279,24 @@ export default function EditorCorso({ studioId, corso, sezioni, file, video }: {
                 {lez.tipo === 'video' && !video ? (
                   <p className="font-inter text-sm font-light text-amber-900">Lo spazio dei video non è ancora collegato: puoi salvare la lezione e aggiungere il video dopo.</p>
                 ) : (
-                  <input ref={fileLezione} type="file" accept={lez.tipo === 'video' ? 'video/*' : 'audio/*'} className="block w-full font-inter text-sm text-meetoo-accent-dark" />
+                  <input
+                    ref={fileLezione}
+                    type="file"
+                    accept={lez.tipo === 'video' ? 'video/*' : 'audio/*'}
+                    className="block w-full font-inter text-sm text-meetoo-accent-dark"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (!f) return
+                      // la durata mostrata alle clienti viene dal file vero (DESIGN 01/12)
+                      const m = document.createElement(lez.tipo === 'video' ? 'video' : 'audio')
+                      m.preload = 'metadata'
+                      m.onloadedmetadata = () => {
+                        if (Number.isFinite(m.duration)) setLez((x) => (x ? { ...x, durata: String(Math.max(1, Math.round(m.duration / 60))) } : x))
+                        URL.revokeObjectURL(m.src)
+                      }
+                      m.src = URL.createObjectURL(f)
+                    }}
+                  />
                 )}
                 {lez.id && file[lez.id]?.tipo === lez.tipo && <p className="mt-1 font-inter text-xs font-light text-meetoo-accent-dark/55">C’è già un file: scegline uno solo se vuoi sostituirlo.</p>}
               </div>

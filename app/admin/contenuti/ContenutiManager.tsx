@@ -44,7 +44,7 @@ export default function ContenutiManager({ studioId, sezioni, corsi, video }: { 
     <div className="space-y-8">
       {!video && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 font-inter text-sm font-light text-amber-900">
-          Lo spazio dei video (Bunny) non è ancora collegato: per ora puoi caricare lezioni audio, testi e materiali. I video si aggiungono appena è attivo.
+          Lo spazio dei video non è ancora collegato: per ora puoi caricare lezioni audio, testi e materiali. I video si aggiungono appena è attivo.
         </div>
       )}
 
@@ -55,18 +55,23 @@ export default function ContenutiManager({ studioId, sezioni, corsi, video }: { 
             Nuova
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {/* una riga per specialita': nella parte dello studio tutto deve stare in una schermata */}
+        <div className="space-y-2">
           {sezioni.map((s) => (
-            <button key={s.id} type="button" onClick={() => { setNota(null); setSez({ ...s }) }} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-meetoo-bg-dark/30 text-left shadow-sm">
-              {s.immagine && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={urlCopertina(s.immagine) ?? ''} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
-              <span className="absolute inset-x-3 bottom-3">
-                <span className="block font-inter text-sm font-bold text-white">{s.nome}</span>
-                <span className="block font-inter text-[10px] uppercase tracking-widest text-white/80">{s.pubblicata ? 'Visibile' : 'Nascosta'}</span>
+            <button key={s.id} type="button" onClick={() => { setNota(null); setSez({ ...s }) }} className={`${scheda} flex w-full items-center gap-3 text-left`}>
+              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-meetoo-bg-dark/30">
+                {s.immagine && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={urlCopertina(s.immagine) ?? ''} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                )}
               </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-inter text-sm font-medium text-meetoo-accent-dark">{s.nome}</span>
+                <span className="block font-inter text-xs font-light text-meetoo-accent-dark/55">
+                  {(() => { const n = corsi.filter((c) => c.sezione === s.nome).length; return `${n} ${n === 1 ? 'corso' : 'corsi'}` })()} · {s.pubblicata ? 'visibile' : 'nascosta'}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-meetoo-accent-dark/40" />
             </button>
           ))}
         </div>

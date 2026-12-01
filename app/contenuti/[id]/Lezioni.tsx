@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { FileText, Headphones, Lock, Play } from 'lucide-react'
 import { type Corso, type Lezione, lezioneAperta } from '@/lib/contenuti'
 import type { Media } from '@/lib/contenuti-server/media'
+import LettoreAudio from '@/components/contenuti/LettoreAudio'
 
 const Icona = ({ l, aperta }: { l: Lezione; aperta: boolean }) =>
   !aperta ? (
@@ -53,17 +54,7 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
       </div>
     )
   } else if (aperta && m?.tipo === 'audio') {
-    riquadro = (
-      <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-2xl bg-meetoo-accent-dark shadow-sm">
-        {fondo}
-        <div className="absolute inset-x-3 bottom-3">
-          <p className="mb-2 font-inter text-sm font-medium text-white">
-            {n}. {lezione?.titolo}
-          </p>
-          <audio key={m.url} src={m.url} controls preload="metadata" className="w-full" />
-        </div>
-      </div>
-    )
+    riquadro = <LettoreAudio key={m.url} url={m.url} copertina={fondo} titolo={titoloSopra} />
   } else if (aperta && m?.tipo === 'testo') {
     riquadro = (
       <div className="mt-4 rounded-2xl border border-white/80 bg-white/80 px-5 py-5 shadow-sm">
@@ -111,9 +102,12 @@ export default function Lezioni({ corso, media, copertina, intestazione }: { cor
                 <span className="min-w-0 flex-1">
                   <span className="block font-inter text-sm font-medium text-meetoo-accent-dark">{l.titolo}</span>
                   <span className="block font-inter text-xs font-light text-meetoo-accent-dark/50">
-                    {[l.durata_min ? `${l.durata_min} minuti` : null, l.tipo === 'audio' ? 'audio' : l.tipo === 'testo' ? 'da leggere' : null, l.libera && !corso.sbloccato ? 'libera' : null]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    {[l.durata_min ? `${l.durata_min} minuti` : null, l.tipo === 'audio' ? 'audio' : l.tipo === 'testo' ? 'da leggere' : null].filter(Boolean).join(' · ')}
+                    {l.libera && !corso.sbloccato && (
+                      <span className="ml-1.5 font-semibold text-meetoo-accent-light">
+                        · {l.tipo === 'audio' ? 'ascolta gratis' : l.tipo === 'testo' ? 'leggi gratis' : 'guarda gratis'}
+                      </span>
+                    )}
                   </span>
                 </span>
                 <Icona l={l} aperta={ok} />

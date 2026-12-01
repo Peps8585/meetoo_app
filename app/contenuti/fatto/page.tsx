@@ -26,7 +26,7 @@ export default async function ContenutoFattoPage({ searchParams }: { searchParam
               : 'Se hai chiuso la pagina di pagamento, non ti è stato addebitato niente.'}
         </p>
         <Link
-          href={'corsoId' in esito && esito.corsoId ? `/contenuti/${esito.corsoId}` : '/contenuti'}
+          href={'corsoId' in esito && esito.corsoId ? `/contenuti/${esito.corsoId}${ok ? '?sbloccato=1' : ''}` : '/contenuti'}
           className="mt-8 inline-block font-inter font-normal uppercase tracking-widest text-[11px] px-6 py-3 rounded-full bg-meetoo-accent-dark text-meetoo-bg-light"
         >
           {ok ? 'Inizia il corso' : 'Torna ai contenuti'}
